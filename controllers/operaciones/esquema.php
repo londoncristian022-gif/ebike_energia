@@ -1,7 +1,12 @@
 <?php
 
 /**
- * Returns a table's column names for selecting the supported database schema.
+ * Obtiene los nombres de columna de una tabla permitida para reconocer el esquema.
+ *
+ * @param PDO    $conexion Conexión activa a la base de datos.
+ * @param string $tabla    Tabla cuyo esquema se consulta.
+ * @return string[] Nombres de columna devueltos por MySQL.
+ * @throws InvalidArgumentException Si la tabla no está en la lista permitida.
  */
 function obtenerColumnasTabla($conexion, string $tabla) {
     $tablasPermitidas = [

@@ -1,7 +1,11 @@
+/** Funciones cliente para las acciones de autenticación e inventario de la API. */
 const API_URL = '../api/api.php';
 
 /**
- * Envía credenciales a la API para iniciar sesión.
+ * Envía las credenciales a la API e inicia una sesión en el servidor.
+ * @param {string} email Correo de la cuenta.
+ * @param {string} password Contraseña de la cuenta.
+ * @returns {Promise<object>} Resultado de autenticación o detalle del error.
  */
 async function loginAPI(email, password) {
     try {
@@ -28,6 +32,7 @@ async function loginAPI(email, password) {
 
 /**
  * Obtiene el estado de la sesión y el rol guardado en PHP.
+ * @returns {Promise<object|null>} Estado y usuario autenticado; null si falla la consulta.
  */
 async function obtenerSesionActualAPI() {
     try {
@@ -45,6 +50,8 @@ async function obtenerSesionActualAPI() {
 
 /**
  * Cierra la sesión PHP activa.
+ * @returns {Promise<object>} Respuesta de cierre exitoso.
+ * @throws {Error} Si el servidor no confirma el cierre.
  */
 async function cerrarSesionAPI() {
     const response = await fetch(`${API_URL}?action=cerrar_sesion`, {
@@ -61,7 +68,10 @@ async function cerrarSesionAPI() {
     return resultado;
 }
 
-// Obtener datos iniciales para el modal (Código autogenerado y bicicletas)
+/**
+ * Obtiene el código siguiente y las bicicletas disponibles para el formulario.
+ * @returns {Promise<object>} Respuesta de la API o estado de error.
+ */
 async function obtenerDatosModalBateria() {
     try {
         const res = await fetch(`${API_URL}?action=datos_formulario_bateria`);
@@ -72,7 +82,10 @@ async function obtenerDatosModalBateria() {
     }
 }
 
-// Obtener inventario para la tabla
+/**
+ * Obtiene el inventario de baterías para la tabla.
+ * @returns {Promise<object>} Resultado con la lista o un arreglo vacío si falla.
+ */
 async function obtenerBaterias() {
     try {
         const res = await fetch(`${API_URL}?action=listar_baterias`);
@@ -84,7 +97,8 @@ async function obtenerBaterias() {
 }
 
 /**
- * Consulta la lista completa de baterías desde la API
+ * Consulta y normaliza el inventario para tolerar alias de esquemas conocidos.
+ * @returns {Promise<object|null>} Respuesta normalizada con total y datos, o null si falla.
  */
 async function obtenerListaBateriasAPI() {
     try {
@@ -123,7 +137,11 @@ async function obtenerListaBateriasAPI() {
     }
 }
 
-// Registrar batería en BD
+/**
+ * Envía una batería nueva a la API.
+ * @param {object} datos Campos de batería enviados en formato JSON.
+ * @returns {Promise<object>} Respuesta de la API o un resultado de error.
+ */
 async function registrarNuevaBateria(datos) {
     try {
         const res = await fetch(API_URL, {
@@ -138,10 +156,9 @@ async function registrarNuevaBateria(datos) {
     }
 }
 
-// public/js/api.js
-
 /**
- * Obtiene los datos del backend para inicializar el modal de batería
+ * Obtiene los datos del servidor para inicializar el formulario de batería.
+ * @returns {Promise<object|null>} Datos del formulario o null si falla la solicitud.
  */
 async function obtenerDatosFormularioBateria() {
     try {
@@ -157,7 +174,9 @@ async function obtenerDatosFormularioBateria() {
 }
 
 /**
- * Envía el formulario de la nueva batería al backend
+ * Envía el formulario de una batería nueva a la API.
+ * @param {object} datosFormulario Campos del formulario codificados como JSON.
+ * @returns {Promise<object>} Respuesta de la API o un resultado de error.
  */
 async function guardarBateriaAPI(datosFormulario) {
     try {

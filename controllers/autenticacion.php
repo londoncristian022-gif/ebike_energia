@@ -6,7 +6,13 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 
 /**
- * Inicia sesión devolviendo el perfil y permisos según el rol.
+ * Verifica credenciales, regenera el identificador de sesión y guarda la identidad.
+ * Si encuentra una contraseña heredada en texto plano, la sustituye por un hash.
+ *
+ * @param PDO    $conexion Conexión activa a la base de datos.
+ * @param string $email    Correo ingresado por la persona.
+ * @param string $password Contraseña ingresada por la persona.
+ * @return array Resultado de autenticación y datos públicos del usuario, o un error.
  */
 function iniciarSesionUsuario($conexion, $email, $password) {
     if (!$conexion instanceof PDO) {
@@ -63,7 +69,9 @@ function iniciarSesionUsuario($conexion, $email, $password) {
 }
 
 /**
- * Obtiene el rol activo en la sesión actual.
+ * Obtiene el rol de la sesión y limita el resultado a los perfiles reconocidos.
+ *
+ * @return string Rol activo: `administrador` o `cliente`.
  */
 function obtenerRolActual() {
     $rol = $_SESSION['usuario_rol'] ?? 'cliente';

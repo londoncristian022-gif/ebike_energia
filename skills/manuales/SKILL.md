@@ -1,6 +1,6 @@
 ---
 name: manuales
-description: Audita el cÃ³digo, los permisos y el esquema SQL reales de E-Bike Energy y mantiene manuales precisos en espaÃ±ol, en Markdown y Word.
+description: Audita el código, los permisos y el esquema SQL de E-Bike Energy y mantiene los manuales en español en formatos Markdown y Word.
 ---
 
 # Skill: manuales de E-Bike Energy
@@ -12,24 +12,19 @@ description: Audita el cÃ³digo, los permisos y el esquema SQL reales de E-Bike
 
 ## Procedimiento obligatorio
 
-1. **AuditorÃ­a cruzada:** inspeccionar `api/api.php`, `config/conexion.php`, todos los controladores, `public/index.html`, `public/js/`, `ems_base.sql` y el README. Confirmar cada ruta, mÃ©todo HTTP, validaciÃ³n, rol, tabla, columna, Ã­ndice, clave forÃ¡nea y procedimiento almacenado en su definiciÃ³n real.
-2. **Verificar el recorrido completo:** seguir cada acciÃ³n desde el formulario o botÃ³n hasta el JavaScript, la ruta PHP y la consulta SQL. Una funciÃ³n escrita pero inalcanzable por el enrutador, una pantalla sin endpoint o un control que no persiste datos se documenta como limitaciÃ³n con `[PENDIENTE DE CONFIRMACIÃ“N: ...]`; no se presenta como funciÃ³n operativa.
-3. **Separar lo dinÃ¡mico de lo ilustrativo:** verificar si cada KPI, grÃ¡fico y cifra se alimenta de una respuesta del servidor. Etiquetar cifras codificadas como ejemplos estÃ¡ticos; no presentarlas como telemetrÃ­a ni datos actuales.
-4. **Manual de usuario:** incluir propÃ³sito, acceso, roles reales, matriz de permisos, pasos por pantalla, interpretaciÃ³n de indicadores, reportes y formatos de descarga. Describir por separado lo que el usuario ve y lo que el servidor guarda. No aÃ±adir roles sugeridos que no existan en `usuarios.rol`.
-5. **Manual tÃ©cnico:** incluir arquitectura y estructura actual de carpetas, requisitos comprobables, versiones de librerÃ­as, importaciÃ³n del Ãºnico esquema `ems_base.sql`, tablas/columnas clave, claves forÃ¡neas, endpoints y mÃ©todos, validaciones, seguridad y limitaciones. AÃ±adir un diagrama simple de componentes y un modelo de datos que no dibuje relaciones sin FK.
-6. **Pendientes:** usar exactamente `[PENDIENTE DE CONFIRMACIÃ“N: descripciÃ³n concreta]` para versiones no declaradas, capacidades no conectadas o decisiones de producciÃ³n sin evidencia. No convertir recomendaciones ni datos de ejemplo en hechos.
-7. **Consistencia:** actualizar los dos `.md` como fuente principal. Mantener tÃ­tulos, nombres de archivo, cifras, roles y capacidades coherentes entre ambos. El SQL descrito debe ser el archivo que exista en la raÃ­z.
-
-8. **ExportaciÃ³n Word:** si `docs/` no contiene archivos temporales `~$*.docx` abiertos, ejecutar:
-
-   Verificar e incrustar capturas de pantalla en `docs/img/` mediante sintaxis Markdown `![Descripción](img/archivo.png)` antes de exportar a Word. Las capturas ausentes se indican como pendientes.
+1. **Auditoría cruzada:** inspeccionar `api/api.php`, `api/routes/`, `config/conexion.php`, todos los controladores, `public/index.html`, `public/js/`, `ems_base.sql` y `README.md`. Confirmar cada ruta, método HTTP, validación, rol, tabla, columna, índice, clave foránea y procedimiento almacenado en su definición real.
+2. **Verificar el recorrido completo:** seguir cada acción desde el formulario o botón hasta JavaScript, ruta PHP y consulta SQL. Documentar las funciones desconectadas, las pantallas que no persisten cambios y los errores detectados como limitaciones; no presentarlas como operativas.
+3. **Separar datos dinámicos de ilustrativos:** verificar si cada indicador, gráfico y cifra procede del servidor. Identificar valores estáticos y estimaciones calculadas en el navegador.
+4. **Manual de usuario:** incluir propósito, acceso, roles reales, matriz de permisos, pasos por pantalla, interpretación de indicadores, reportes, formatos de descarga y solución de problemas. No añadir roles que no existan en `usuarios.rol`.
+5. **Manual técnico:** incluir arquitectura y estructura actual de carpetas, requisitos comprobables, versiones de dependencias, importación del único esquema `ems_base.sql`, tablas/columnas clave, claves foráneas, endpoints, métodos, validaciones, seguridad y limitaciones. Incluir los diagramas disponibles y comprobar que representan el esquema real.
+6. **Pendientes:** usar exactamente `[PENDIENTE DE CONFIRMACIÓN: descripción concreta]` solo cuando un dato o decisión no se pueda verificar. No convertir recomendaciones ni ejemplos en hechos.
+7. **Consistencia:** actualizar ambos Markdown como fuente principal. Mantener títulos, nombres, cifras, roles y capacidades coherentes. Documentar el código actual y distinguir los defectos confirmados de las decisiones pendientes.
+8. **Exportación Word:** comprobar que las imágenes enlazadas existen en `docs/img/` e incrustarlas con sintaxis Markdown `![Descripción](img/archivo.png)`. Si no hay archivos temporales `~$*.docx` en `docs/`, ejecutar:
 
    ```powershell
    python skills/manuales/scripts/md_to_docx.py docs/manual_usuario_por_roles.md docs/manual_usuario_por_roles.docx
    python skills/manuales/scripts/md_to_docx.py docs/manual_instalacion_y_tecnico.md docs/manual_instalacion_y_tecnico.docx
    ```
 
-   Si hay un archivo temporal de Word, no sobrescribir el documento abierto: informar del archivo que lo bloquea y generar los demÃ¡s entregables que no estÃ©n bloqueados. No cerrar procesos de Word automÃ¡ticamente.
-
-9. **Informe de cambios:** enumerar archivos actualizados, cambios de cÃ³digo documentados y pendientes. No ejecutar SQL ni modificar funcionalidad de la aplicaciÃ³n durante una tarea de documentaciÃ³n.
-
+   Si un documento Word está abierto, no sobrescribir el archivo bloqueado. Generar los demás entregables que no estén bloqueados e informar qué archivo quedó pendiente. No cerrar Word automáticamente.
+9. **Informe de cambios:** enumerar los documentos actualizados, los módulos y acciones documentados, los defectos confirmados y los pendientes. No ejecutar SQL ni modificar la funcionalidad de la aplicación durante una tarea de documentación.

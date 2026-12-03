@@ -1,3 +1,10 @@
+// Gestiona navegación, permisos visuales, acceso de usuario y ventanas emergentes.
+// La autorización real de las acciones se valida en el servidor.
+/**
+ * Muestra la sección indicada por el hash, valida el acceso visual y carga sus datos.
+ * Las restricciones de esta función complementan, pero no reemplazan, los permisos de la API.
+ * @returns {void}
+ */
 function navegarSeccion() {
     const secciones = ['dashboard', 'baterias', 'cargas', 'energia', 'alertas'];
     const hashSolicitado = window.location.hash.slice(1);
@@ -45,6 +52,10 @@ function navegarSeccion() {
     cerrarMenuMovil();
 }
 
+/**
+ * Abre la barra de navegación móvil y mueve el foco a su botón de cierre.
+ * @returns {void}
+ */
 function abrirMenuMovil() {
     const sidebar = document.getElementById('sidebarPrincipal');
     const overlay = document.getElementById('sidebarOverlay');
@@ -58,6 +69,10 @@ function abrirMenuMovil() {
     document.getElementById('btnCerrarMenu')?.focus();
 }
 
+/**
+ * Cierra la barra móvil y restablece los atributos de accesibilidad.
+ * @returns {void}
+ */
 function cerrarMenuMovil() {
     const sidebar = document.getElementById('sidebarPrincipal');
     const overlay = document.getElementById('sidebarOverlay');
@@ -70,6 +85,12 @@ function cerrarMenuMovil() {
     document.body.classList.remove('menu-movil-abierto');
 }
 
+/**
+ * Ajusta qué controles se muestran según el perfil seleccionado en la interfaz.
+ * No autentica ni concede permisos en el servidor.
+ * @param {string} rol Perfil recibido o seleccionado.
+ * @returns {void}
+ */
 function aplicarPermisosPorRol(rol) {
     const rolValido = ['administrador', 'cliente'].includes(rol) ? rol : 'cliente';
     const esAdmin = rolValido === 'administrador';
@@ -103,6 +124,11 @@ function aplicarPermisosPorRol(rol) {
     console.info(`Vista previa de permisos aplicada para el rol: ${rolValido}`);
 }
 
+/**
+ * Actualiza títulos, distintivos y paneles visibles según el usuario autenticado.
+ * @param {{rol: string, nombre?: string}|null} usuario Datos públicos de la sesión.
+ * @returns {void}
+ */
 function actualizarInterfazSegunRol(usuario) {
     const rol = ['administrador', 'cliente'].includes(usuario?.rol) ? usuario.rol : 'cliente';
     const usuarioActual = usuario && ['administrador', 'cliente'].includes(usuario.rol)
@@ -147,6 +173,11 @@ function actualizarInterfazSegunRol(usuario) {
     }
 }
 
+/**
+ * Consulta y presenta la batería asignada al cliente autenticado.
+ * La API calcula la autonomía estimada a partir del SOC.
+ * @returns {Promise<void>}
+ */
 async function cargarDatosBateriaCliente() {
     const elementos = {
         bicicleta: document.getElementById('cliCodigoVehiculo'),
@@ -206,6 +237,11 @@ async function cargarDatosBateriaCliente() {
     }
 }
 
+/**
+ * Bloquea o habilita la interfaz principal mientras no haya autenticación.
+ * @param {boolean} autenticado Indica si existe un usuario autenticado.
+ * @returns {void}
+ */
 function establecerAccesoAplicacion(autenticado) {
     const pantallaLogin = document.getElementById('pantallaLogin');
     if (autenticado && pantallaLogin?.contains(document.activeElement)) {
@@ -230,6 +266,11 @@ function establecerAccesoAplicacion(autenticado) {
     }
 }
 
+/**
+ * Obtiene el rol de sesión para inicializar la vista.
+ * Nota: esta implementación cierra la sesión antes de consultarla.
+ * @returns {Promise<{usuario: object|null, rol: string}>}
+ */
 async function cargarRolDeSesion() {
     await cerrarSesionAPI();
     const datos = await obtenerSesionActualAPI();
@@ -242,6 +283,11 @@ async function cargarRolDeSesion() {
     return { usuario, rol };
 }
 
+/**
+ * Actualiza nombre, rol y botones de sesión de la barra lateral.
+ * @param {object|null} usuario Usuario autenticado o null.
+ * @returns {void}
+ */
 function actualizarUsuarioSidebar(usuario) {
     const nombre = document.getElementById('lblUsuarioNombre');
     const rol = document.getElementById('lblUsuarioRol');
@@ -263,6 +309,11 @@ function actualizarUsuarioSidebar(usuario) {
     }
 }
 
+/**
+ * Presenta un mensaje de error en el formulario de acceso.
+ * @param {string} mensaje Texto que se mostrará.
+ * @returns {void}
+ */
 function mostrarErrorLogin(mensaje) {
     const error = document.getElementById('loginError');
     if (error) {
@@ -271,6 +322,10 @@ function mostrarErrorLogin(mensaje) {
     }
 }
 
+/**
+ * Abre el formulario de acceso y enfoca el campo de correo.
+ * @returns {void}
+ */
 function abrirModalLogin() {
     const modal = document.getElementById('modalLogin');
     const error = document.getElementById('loginError');
@@ -287,6 +342,10 @@ function abrirModalLogin() {
     document.getElementById('loginEmail')?.focus();
 }
 
+/**
+ * Cierra el formulario de acceso y devuelve el foco al control que lo abrió.
+ * @returns {void}
+ */
 function cerrarModalLogin() {
     const modal = document.getElementById('modalLogin');
     if (modal) {
@@ -296,6 +355,11 @@ function cerrarModalLogin() {
     }
 }
 
+/**
+ * Envía el formulario emergente de acceso y actualiza la interfaz con la respuesta.
+ * @param {SubmitEvent} event Evento de envío del formulario.
+ * @returns {Promise<void>}
+ */
 async function iniciarSesionDesdeFormulario(event) {
     event.preventDefault();
 
@@ -344,6 +408,11 @@ async function iniciarSesionDesdeFormulario(event) {
     }
 }
 
+/**
+ * Envía el formulario de acceso de pantalla completa.
+ * @param {SubmitEvent} event Evento de envío del formulario.
+ * @returns {Promise<void>}
+ */
 async function iniciarSesionDesdePantalla(event) {
     event.preventDefault();
 
@@ -388,6 +457,10 @@ async function iniciarSesionDesdePantalla(event) {
     }
 }
 
+/**
+ * Cierra la sesión del servidor y devuelve la interfaz a la pantalla de acceso.
+ * @returns {Promise<void>}
+ */
 async function cerrarSesionActual() {
     const boton = document.getElementById('btnCerrarSesion');
     if (boton) {
@@ -417,6 +490,11 @@ async function cerrarSesionActual() {
     }
 }
 
+/**
+ * Cambia entre tema claro y oscuro y guarda la preferencia en el navegador.
+ * @param {Event} [event] Evento opcional del control.
+ * @returns {void}
+ */
 function alternarModoVisual(event) {
     event?.preventDefault();
 
@@ -437,6 +515,11 @@ function alternarModoVisual(event) {
     }
 }
 
+/**
+ * Recarga en paralelo el resumen, el inventario y las sesiones de carga del administrador.
+ * @param {Event} [event] Evento opcional del control de sincronización.
+ * @returns {Promise<void>}
+ */
 async function ejecutarSincronizacion(event) {
     event?.preventDefault();
 
@@ -495,6 +578,7 @@ async function ejecutarSincronizacion(event) {
     }
 }
 
+// Registra la navegación, los formularios de acceso y los controles de la interfaz.
 document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener('hashchange', navegarSeccion);
     if (localStorage.getItem('tema_visual') === 'dark') {
@@ -558,8 +642,10 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 });
 
+/** Expone las acciones de navegación y ventanas emergentes utilizadas desde el HTML. */
 window.UI = {
     navegarSeccion,
+    /** Abre el alta de batería y solicita al servidor el código y las bicicletas disponibles. */
     async abrirModalBateria() {
         const modal = document.getElementById('modal-bateria');
         const codigo = document.getElementById('bateria-codigo');
@@ -608,6 +694,7 @@ window.UI = {
         }
     },
 
+    /** Cierra la ventana de registro de batería. */
     cerrarModalBateria() {
         const modal = document.getElementById('modal-bateria');
         if (modal) {
@@ -615,6 +702,7 @@ window.UI = {
         }
     },
 
+    /** Carga las opciones de baterías y estaciones y abre el formulario de sesión de carga. */
     async abrirModalCarga() {
         const modal = document.getElementById('modal-carga');
         const selectBateria = document.getElementById('carga-bateria');
@@ -663,6 +751,7 @@ window.UI = {
         }
     },
 
+    /** Cierra la ventana de registro de sesión de carga. */
     cerrarModalCarga() {
         const modal = document.getElementById('modal-carga');
         if (modal) modal.style.display = 'none';

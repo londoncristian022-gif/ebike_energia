@@ -2,6 +2,10 @@
 
 /**
  * Obtiene indicadores del dashboard usando las columnas del esquema detectado.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @return array Conteos de baterías por SOC, SOC promedio y cantidad de estaciones o bicicletas.
+ * @throws RuntimeException Si la tabla de baterías no contiene una columna SOC compatible.
  */
 function obtenerResumenEnergia($conexion) {
     $columnasBateria = obtenerColumnasTabla($conexion, 'baterias');
@@ -47,6 +51,9 @@ function obtenerResumenEnergia($conexion) {
 
 /**
  * Mantiene compatibilidad con las llamadas existentes al resumen.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @return array Mismo resumen devuelto por obtenerResumenEnergia().
  */
 function obtenerResumen($conexion) {
     return obtenerResumenEnergia($conexion);
@@ -54,6 +61,9 @@ function obtenerResumen($conexion) {
 
 /**
  * Obtiene el historial de sesiones de carga.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @return array Sesiones ordenadas por identificador descendente.
  */
 function obtenerHistorialCargas($conexion) {
     $columnas = obtenerColumnasTabla($conexion, 'historial_cargas');
@@ -77,6 +87,10 @@ function obtenerHistorialCargas($conexion) {
 
 /**
  * Obtiene el libro de registro de consumo en el esquema energético existente.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @return array Registros con nombres de columna normalizados para la interfaz.
+ * @throws RuntimeException Si falta alguna columna requerida por el libro de energía.
  */
 function obtenerLibroRegistroEnergia($conexion) {
     $columnas = obtenerColumnasTabla($conexion, 'registro_energia');
@@ -106,6 +120,10 @@ function obtenerLibroRegistroEnergia($conexion) {
 
 /**
  * Obtiene las alertas más recientes para el centro de administración.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @return array Hasta 100 alertas ordenadas por fecha e identificador descendentes.
+ * @throws RuntimeException Si falta alguna columna requerida por la consulta.
  */
 function obtenerAlertasRecientes($conexion) {
     $columnas = obtenerColumnasTabla($conexion, 'alertas');

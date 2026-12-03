@@ -1,7 +1,12 @@
 <?php
 
 /**
- * Ejecuta una consulta de reporte y libera su cursor para llamadas posteriores.
+ * Ejecuta una consulta preparada de reporte y libera su cursor al terminar.
+ *
+ * @param PDO    $conexion   Conexión activa a la base de datos.
+ * @param string $sql        Consulta SQL del reporte.
+ * @param array  $parametros Valores enlazados a los marcadores de la consulta.
+ * @return array Filas obtenidas como arreglos asociativos.
  */
 function ejecutarReporte(PDO $conexion, string $sql, array $parametros = []): array {
     $consulta = $conexion->prepare($sql);
@@ -14,6 +19,16 @@ function ejecutarReporte(PDO $conexion, string $sql, array $parametros = []): ar
     }
 }
 
+/**
+ * Construye condiciones de fecha y agrega sus valores a la lista de parámetros.
+ * El día final se incluye completo mediante un límite exclusivo al día siguiente.
+ *
+ * @param string      $columnaFecha Columna SQL que contiene la fecha.
+ * @param string|null $fechaInicio  Primer día incluido o null para omitirlo.
+ * @param string|null $fechaFin     Último día incluido o null para omitirlo.
+ * @param array       $parametros   Parámetros SQL, ampliados por referencia.
+ * @return string[] Condiciones SQL para combinar con WHERE.
+ */
 function filtrosRangoReporte(string $columnaFecha, ?string $fechaInicio, ?string $fechaFin, array &$parametros): array {
     $filtros = [];
     if ($fechaInicio !== null) {
@@ -27,6 +42,14 @@ function filtrosRangoReporte(string $columnaFecha, ?string $fechaInicio, ?string
     return $filtros;
 }
 
+/**
+ * Resume kWh, costos y cantidad de registros de energía por estación.
+ *
+ * @param PDO         $conexion   Conexión activa a la base de datos.
+ * @param string|null $fechaInicio Inicio opcional del período, en formato YYYY-MM-DD.
+ * @param string|null $fechaFin    Fin opcional del período, en formato YYYY-MM-DD.
+ * @return array Registros agrupados por estación.
+ */
 function obtenerReporteConsumoEstaciones(PDO $conexion, ?string $fechaInicio, ?string $fechaFin): array {
     $parametros = [];
     $filtros = filtrosRangoReporte('r.fecha_registro', $fechaInicio, $fechaFin, $parametros);
@@ -45,6 +68,15 @@ function obtenerReporteConsumoEstaciones(PDO $conexion, ?string $fechaInicio, ?s
     );
 }
 
+/**
+ * Consulta alertas con filtros opcionales de riesgo y rango de fechas.
+ *
+ * @param PDO         $conexion   Conexión activa a la base de datos.
+ * @param string|null $nivelRiesgo Nivel de riesgo o null para incluirlos todos.
+ * @param string|null $fechaInicio Inicio opcional del período.
+ * @param string|null $fechaFin    Fin opcional del período.
+ * @return array Alertas ordenadas desde la más reciente.
+ */
 function obtenerReporteAlertasSeguridad(PDO $conexion, ?string $nivelRiesgo, ?string $fechaInicio, ?string $fechaFin): array {
     $columnas = obtenerColumnasTabla($conexion, 'alertas');
     $columnaEstado = in_array('estado', $columnas, true) ? 'estado' : 'NULL AS estado';
@@ -64,10 +96,25 @@ function obtenerReporteAlertasSeguridad(PDO $conexion, ?string $nivelRiesgo, ?st
     );
 }
 
+/**
+ * Ejecuta el procedimiento almacenado que agrupa baterías por estado.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @return array Conteos y promedios de SOC y temperatura por estado.
+ */
 function obtenerReporteEstadoFlota(PDO $conexion): array {
     return ejecutarReporte($conexion, 'CALL sp_reporte_estado_flota()');
 }
 
+/**
+ * Consulta sesiones de carga con filtros opcionales de estado y fechas.
+ *
+ * @param PDO         $conexion   Conexión activa a la base de datos.
+ * @param string|null $estadoCarga Estado de sesión o null para incluirlos todos.
+ * @param string|null $fechaInicio Inicio opcional del período.
+ * @param string|null $fechaFin    Fin opcional del período.
+ * @return array Sesiones ordenadas desde la más reciente.
+ */
 function obtenerReporteSesionesCarga(PDO $conexion, ?string $estadoCarga, ?string $fechaInicio, ?string $fechaFin): array {
     $parametros = [];
     $filtros = [];

@@ -1,7 +1,9 @@
+// Datos reutilizados por la gráfica activa, el informe y la descarga CSV.
 let miGraficoReporte = null;
 let datosReporteActual = [];
 let listaRegistrosEnergia = [];
 
+// Conecta los controles de reportes y formularios cuando el documento está listo.
 document.addEventListener('DOMContentLoaded', () => {
     inicializarSimuladorEnergia();
     configurarRangoUltimoMesReporte();
@@ -61,6 +63,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 });
 
+/**
+ * Valida y envía una sesión de carga; luego actualiza la tabla y el reporte.
+ * @param {SubmitEvent} event Evento de envío del formulario de carga.
+ * @returns {Promise<void>}
+ */
 async function guardarNuevaCarga(event) {
     event.preventDefault();
     const formulario = event.currentTarget;
@@ -128,6 +135,11 @@ async function guardarNuevaCarga(event) {
     }
 }
 
+/**
+ * Carga en paralelo los datos administrativos cuando inicia sesión un administrador.
+ * @param {string} rol Perfil autenticado.
+ * @returns {Promise<Array>} Promesas de carga de las secciones administrativas.
+ */
 function inicializarDatosAplicacion(rol) {
     if (rol !== 'administrador') {
         return Promise.resolve([]);
@@ -143,6 +155,12 @@ function inicializarDatosAplicacion(rol) {
     ]);
 }
 
+/**
+ * Calcula el total mostrado para un reporte; consumo suma el conteo por estación.
+ * @param {string} tipo Tipo de reporte seleccionado.
+ * @param {Array<object>} registros Filas devueltas por la API.
+ * @returns {number} Cantidad de registros representada en pantalla.
+ */
 function obtenerTotalRegistrosReporte(tipo, registros) {
     if (tipo !== 'consumo') return registros.length;
     const total = registros.reduce((suma, fila) => {
@@ -152,6 +170,10 @@ function obtenerTotalRegistrosReporte(tipo, registros) {
     return total || registros.length;
 }
 
+/**
+ * Inicializa los campos de fechas con el mes calendario anterior.
+ * @returns {void}
+ */
 function configurarRangoUltimoMesReporte() {
     const fechaInicio = document.getElementById('fechaInicioReporte');
     const fechaFin = document.getElementById('fechaFinReporte');
@@ -175,6 +197,11 @@ function configurarRangoUltimoMesReporte() {
     fechaFin.value = formatoFechaLocal(ultimoDiaMesAnterior);
 }
 
+/**
+ * Lee y valida el rango de fechas elegido para reportes y exportaciones.
+ * @returns {{inicio: string, fin: string}} Fechas en formato YYYY-MM-DD.
+ * @throws {Error} Si falta una fecha o la inicial es posterior a la final.
+ */
 function obtenerRangoFechasReporte() {
     const inicio = document.getElementById('fechaInicioReporte')?.value || '';
     const fin = document.getElementById('fechaFinReporte')?.value || '';
@@ -184,6 +211,10 @@ function obtenerRangoFechasReporte() {
     return { inicio, fin };
 }
 
+/**
+ * Consulta el reporte seleccionado y actualiza sus métricas y gráfica.
+ * @returns {Promise<boolean>} Indica si se pudo cargar el reporte.
+ */
 async function renderizarReporteSeleccionado() {
     const tipo = document.getElementById('selectTipoReporte')?.value || 'consumo';
     const acciones = {
@@ -235,6 +266,12 @@ async function renderizarReporteSeleccionado() {
     }
 }
 
+/**
+ * Convierte las filas de un reporte a etiquetas, valores y opciones de Chart.js.
+ * @param {string} tipo Tipo de reporte.
+ * @param {Array<object>} datos Filas del reporte.
+ * @returns {object} Configuración visual y métrica destacada.
+ */
 function prepararDatosGrafica(tipo, datos) {
     const colores = ['#059669', '#2563eb', '#f59e0b', '#dc2626', '#7c3aed', '#0891b2', '#64748b'];
     let labels = [];
@@ -302,6 +339,12 @@ function prepararDatosGrafica(tipo, datos) {
     return { labels, valores, etiqueta, tipoGrafica, colores, metrica };
 }
 
+/**
+ * Dibuja el reporte en el elemento canvas existente.
+ * @param {string} tipo Tipo de reporte.
+ * @param {Array<object>} datos Filas a representar.
+ * @returns {boolean} Indica si se creó la gráfica.
+ */
 function dibujarGrafica(tipo, datos) {
     const canvas = document.getElementById('graficaReportes');
     const metrica = document.getElementById('repMetricaDestacada');
@@ -344,6 +387,12 @@ function dibujarGrafica(tipo, datos) {
     return true;
 }
 
+/**
+ * Renderiza una gráfica independiente para incorporarla al PDF sin alterar la vista.
+ * @param {string} tipo Tipo de reporte.
+ * @param {Array<object>} datos Filas a representar.
+ * @returns {{data: string, width: number, height: number}|null} Imagen PNG o null si no hay datos o Chart.js.
+ */
 function generarImagenGraficoTemporal(tipo, datos) {
     if (typeof Chart !== 'function' || datos.length === 0) return null;
     const canvas = document.createElement('canvas');
@@ -378,6 +427,13 @@ function generarImagenGraficoTemporal(tipo, datos) {
     return { data: imagen, width: canvas.width, height: canvas.height };
 }
 
+/**
+ * Genera metas, avances y recomendaciones descriptivas para una sección del PDF.
+ * No compara contra metas operativas que no estén configuradas.
+ * @param {string} tipo Módulo del informe.
+ * @param {Array<object>} registros Filas recibidas de la API.
+ * @returns {Array<[string, string]>} Bloques de análisis para presentar en el PDF.
+ */
 function crearAnalisisOperativo(tipo, registros) {
     const numero = (valor) => {
         if (valor === null || valor === undefined || valor === '') return null;
@@ -510,6 +566,10 @@ function crearAnalisisOperativo(tipo, registros) {
     ];
 }
 
+/**
+ * Consulta los cinco módulos administrativos y descarga el informe consolidado PDF.
+ * @returns {Promise<void>}
+ */
 async function exportarReportePDF() {
     const boton = document.getElementById("btnExportarReporte");
     if (!boton) return;
@@ -767,6 +827,10 @@ async function exportarReportePDF() {
     }
 }
 
+/**
+ * Restablece y abre el formulario de consumo de energía.
+ * @returns {void}
+ */
 function abrirModalNuevoRegistro() {
     const modal = document.getElementById('modalNuevoRegistro');
     const formulario = document.getElementById('formNuevoRegistro');
@@ -781,6 +845,10 @@ function abrirModalNuevoRegistro() {
     modal.setAttribute('aria-hidden', 'false');
 }
 
+/**
+ * Cierra el formulario emergente de consumo de energía.
+ * @returns {void}
+ */
 function cerrarModalNuevoRegistro() {
     const modal = document.getElementById('modalNuevoRegistro');
     if (!modal) return;
@@ -789,6 +857,10 @@ function cerrarModalNuevoRegistro() {
     modal.setAttribute('aria-hidden', 'true');
 }
 
+/**
+ * Actualiza el total de energía mostrado como consumo por tarifa.
+ * @returns {void}
+ */
 function calcularTotalRegistro() {
     const consumo = Number.parseFloat(document.getElementById('regConsumoKwh')?.value) || 0;
     const tarifa = Number.parseFloat(document.getElementById('regTarifaCop')?.value) || 0;
@@ -800,6 +872,11 @@ function calcularTotalRegistro() {
     }
 }
 
+/**
+ * Valida y guarda un registro de energía mediante la API.
+ * @param {SubmitEvent} event Evento de envío del formulario.
+ * @returns {Promise<void>}
+ */
 async function guardarNuevoRegistro(event) {
     event.preventDefault();
     const boton = document.getElementById('btnGuardarNuevoRegistro');
@@ -850,6 +927,10 @@ async function guardarNuevoRegistro(event) {
     }
 }
 
+/**
+ * Descarga como CSV los registros de energía ya cargados en la tabla.
+ * @returns {void}
+ */
 function descargarBalanceEnergia() {
     if (listaRegistrosEnergia.length === 0) {
         alert('No hay datos en el libro de registro para exportar.');
@@ -865,6 +946,7 @@ function descargarBalanceEnergia() {
         ['costo_cop', 'TOTAL (COP)'],
         ['periodo_auditoria', 'ESTADO']
     ];
+    // Evita que hojas de cálculo interpreten valores exportados como fórmulas.
     const protegerCeldaCSV = (valor) => {
         let texto = valor == null ? '' : String(valor);
         if (/^[\u0000-\u0020]*[=+\-@]/.test(texto)) {
@@ -892,6 +974,7 @@ function descargarBalanceEnergia() {
 
 /**
  * Carga las métricas calculadas por la API para el panel general.
+ * @returns {Promise<boolean>} Indica si se actualizó el panel.
  */
 async function cargarResumenDashboard() {
     try {
@@ -923,6 +1006,7 @@ async function cargarResumenDashboard() {
 
 /**
  * Carga y renderiza el inventario de baterías y su total.
+ * @returns {Promise<boolean>} Indica si se cargó el inventario.
  */
 async function cargarInventarioBaterias() {
     const tbody = document.getElementById('tabla-baterias-body');
@@ -1006,6 +1090,7 @@ async function cargarInventarioBaterias() {
 
 /**
  * Renderiza la tabla de historial de cargas.
+ * @returns {Promise<boolean>} Indica si se cargó el historial.
  */
 async function cargarTablaHistorialCargas() {
     const tbody = document.getElementById('tabla-cargas-body');
@@ -1090,6 +1175,10 @@ async function cargarTablaHistorialCargas() {
     }
 }
 
+/**
+ * Consulta y renderiza el libro de registros de energía.
+ * @returns {Promise<boolean>} Indica si la consulta y renderización fueron exitosas.
+ */
 async function cargarLibroRegistro() {
     const tbody = document.getElementById('tabla-energia-body');
     if (!tbody) return false;
@@ -1157,6 +1246,10 @@ async function cargarLibroRegistro() {
     }
 }
 
+/**
+ * Consulta y renderiza hasta 100 alertas recientes.
+ * @returns {Promise<boolean>} Indica si la consulta y renderización fueron exitosas.
+ */
 async function cargarAlertasRecientes() {
     const contenedor = document.getElementById('lista-alertas-container');
     if (!contenedor) return false;
@@ -1232,12 +1325,20 @@ async function cargarAlertasRecientes() {
     }
 }
 
+/**
+ * Completa un número con ceros a la izquierda para formar un identificador visible.
+ * @param {number|string} num Valor que se formatea.
+ * @param {number} size Ancho mínimo del texto.
+ * @returns {string} Número rellenado con ceros.
+ */
 function strPad(num, size) {
     return String(num).padStart(size, '0');
 }
 
 /**
  * Formatea un número como Peso Colombiano (COP).
+ * @param {number} valor Monto que se va a presentar.
+ * @returns {string} Valor con separadores locales y moneda.
  */
 function formatearCOP(valor) {
     return new Intl.NumberFormat('es-CO', {
@@ -1249,6 +1350,8 @@ function formatearCOP(valor) {
 
 /**
  * Inicializa el simulador de ahorro usando la tarifa estimada en COP.
+ * El ahorro es una estimación local; no se consulta ni se guarda en el servidor.
+ * @returns {void}
  */
 function inicializarSimuladorEnergia() {
     const inputConsumo = document.getElementById('sim-kwh');
@@ -1256,6 +1359,7 @@ function inicializarSimuladorEnergia() {
     const txtPorcentaje = document.getElementById('lbl-desplazamiento');
     const txtAhorro = document.getElementById('sim-ahorro');
 
+    // Recalcula el ahorro al cambiar el consumo o el porcentaje desplazado a valle.
     function calcular() {
         const kwh = Math.max(0, Number.parseFloat(inputConsumo?.value) || 0);
         const porcentaje = Math.min(100, Math.max(0, Number.parseFloat(rangeValle?.value) || 0));

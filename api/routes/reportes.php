@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * Valida filtros y entrega los reportes analíticos para el administrador.
+ * Las fechas se reciben en formato YYYY-MM-DD y los filtros admitidos varían por acción.
+ *
+ * @param string   $action               Acción de reporte solicitada.
+ * @param string   $method               Método HTTP de la solicitud.
+ * @param callable $exigirAdministrador  Validador de acceso administrativo.
+ * @return void Regresa si la acción no es un reporte; termina tras responder si sí lo es.
+ */
 function manejarRutasReportes(string $action, string $method, callable $exigirAdministrador): void
 {
     $accionesReporte = [
@@ -24,6 +33,7 @@ function manejarRutasReportes(string $action, string $method, callable $exigirAd
 
     $exigirAdministrador();
 
+    // Rechaza formatos distintos de YYYY-MM-DD y fechas que no existan en el calendario.
     $parametroEsFechaValida = static function ($fecha): bool {
         if (!is_string($fecha) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $fecha) !== 1) {
             return false;
@@ -32,6 +42,7 @@ function manejarRutasReportes(string $action, string $method, callable $exigirAd
         [$anio, $mes, $dia] = array_map('intval', explode('-', $fecha));
         return checkdate($mes, $dia, $anio);
     };
+    // Devuelve el error de validación con estado HTTP 400 y formato JSON.
     $responderParametroInvalido = static function (string $mensaje): void {
         http_response_code(400);
         echo json_encode([

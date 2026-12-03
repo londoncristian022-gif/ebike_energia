@@ -2,6 +2,11 @@
 
 /**
  * Obtiene el inventario en el formato compartido por ambos esquemas.
+ * Detecta las columnas disponibles y adapta los alias usados por la interfaz.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @return array Baterías con código, bicicleta, QR, SOC, SOH, temperatura y estado.
+ * @throws RuntimeException Si las tablas no coinciden con un esquema compatible.
  */
 function obtenerListaBaterias($conexion) {
     $columnasBateria = obtenerColumnasTabla($conexion, 'baterias');
@@ -71,6 +76,13 @@ function obtenerListaBaterias($conexion) {
 
 /**
  * Obtiene únicamente la batería vinculada al usuario autenticado.
+ * Calcula una autonomía estimada a partir del SOC, no de telemetría de distancia.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @param int $usuarioId Identificador del usuario de la sesión.
+ * @return array|null Datos de la batería asignada, o null si no existe asignación.
+ * @throws InvalidArgumentException Si el identificador no es positivo.
+ * @throws RuntimeException Si faltan columnas requeridas en el esquema.
  */
 function obtenerBateriaCliente(PDO $conexion, int $usuarioId): ?array {
     if ($usuarioId < 1) {

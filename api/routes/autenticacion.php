@@ -1,5 +1,13 @@
 <?php
 
+/**
+ * Atiende la consulta de sesión, el inicio de sesión y el cierre de sesión.
+ * Las acciones públicas validan el método HTTP y responden en formato JSON.
+ *
+ * @param string $action Acción de autenticación solicitada.
+ * @param string $method Método HTTP recibido.
+ * @return void Termina la solicitud después de emitir una respuesta.
+ */
 function manejarRutasAutenticacion(string $action, string $method): void
 {
 if ($action === 'sesion_actual') {

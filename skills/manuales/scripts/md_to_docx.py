@@ -1,7 +1,10 @@
+"""Convierte manuales Markdown del proyecto a documentos Word con formato institucional."""
+
 import os
 import re
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 from docx import Document
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -19,6 +22,7 @@ COLOR_WARN = 'FEF2F2'
 
 
 def aplicar_sombreado(celda, color):
+    """Aplica un color de fondo hexadecimal a una celda de tabla de Word."""
     propiedades = celda._tc.get_or_add_tcPr()
     sombreado = OxmlElement('w:shd')
     sombreado.set(qn('w:fill'), color)
@@ -26,7 +30,12 @@ def aplicar_sombreado(celda, color):
 
 
 def agregar_texto_formateado(parrafo, texto):
-    """Renderiza negritas y código en línea sin eliminar el texto restante."""
+    """Renderiza negritas y código en línea sin eliminar el texto restante.
+
+    Args:
+        parrafo: Párrafo de Word que recibirá los fragmentos.
+        texto: Texto Markdown que puede contener negritas y código en línea.
+    """
     patron = re.compile(r'(\*\*.+?\*\*|`[^`]+`)')
     cursor = 0
     for coincidencia in patron.finditer(texto):
@@ -46,6 +55,12 @@ def agregar_texto_formateado(parrafo, texto):
 
 
 def procesar_tabla(doc, filas):
+    """Crea en Word una tabla a partir de filas Markdown separadas por barras.
+
+    Args:
+        doc: Documento Word al que se añadirá la tabla.
+        filas: Filas de texto, incluida la fila separadora de Markdown.
+    """
     if len(filas) < 2:
         return
     encabezados = [celda.strip() for celda in filas[0].strip('|').split('|')]
@@ -79,6 +94,14 @@ def procesar_tabla(doc, filas):
 
 
 def markdown_a_docx(ruta_md, ruta_docx):
+    """Convierte títulos, listas, tablas, imágenes y texto Markdown a Word.
+
+    Args:
+        ruta_md: Ruta del manual Markdown de origen.
+        ruta_docx: Ruta donde se guardará el documento Word.
+    Retorna:
+        Código de salida: cero si se generó el archivo y uno si falta el origen.
+    """
     entrada = Path(ruta_md)
     salida = Path(ruta_docx)
     if not entrada.is_file():
@@ -100,19 +123,23 @@ def markdown_a_docx(ruta_md, ruta_docx):
         campo.set(qn('w:instr'), 'PAGE')
         pie._p.append(campo)
     base_dir = entrada.resolve().parent
-    normal = doc.styles['Normal']
+    normal = cast(Any, doc.styles['Normal'])
     normal.font.name = 'Calibri'
     normal.font.size = Pt(10.5)
     normal.font.color.rgb = RGBColor(51, 65, 85)
     normal.paragraph_format.space_after = Pt(6)
     for nombre in ('Heading 1', 'Heading 2', 'Heading 3'):
-        doc.styles[nombre].font.name = 'Calibri'
-        doc.styles[nombre].paragraph_format.keep_with_next = True
-    doc.styles['Heading 1'].font.size = Pt(20)
-    doc.styles['Heading 2'].font.size = Pt(14)
-    doc.styles['Heading 3'].font.size = Pt(11.5)
-    doc.styles['Heading 1'].font.color.rgb = RGBColor(15, 23, 42)
-    doc.styles['Heading 2'].font.color.rgb = RGBColor(37, 99, 235)
+        estilo = cast(Any, doc.styles[nombre])
+        estilo.font.name = 'Calibri'
+        estilo.paragraph_format.keep_with_next = True
+    estilo_titulo_1 = cast(Any, doc.styles['Heading 1'])
+    estilo_titulo_2 = cast(Any, doc.styles['Heading 2'])
+    estilo_titulo_3 = cast(Any, doc.styles['Heading 3'])
+    estilo_titulo_1.font.size = Pt(20)
+    estilo_titulo_2.font.size = Pt(14)
+    estilo_titulo_3.font.size = Pt(11.5)
+    estilo_titulo_1.font.color.rgb = RGBColor(15, 23, 42)
+    estilo_titulo_2.font.color.rgb = RGBColor(37, 99, 235)
 
     with entrada.open('r', encoding='utf-8-sig') as archivo:
         lineas = archivo.readlines()
@@ -208,7 +235,7 @@ def markdown_a_docx(ruta_md, ruta_docx):
         procesar_tabla(doc, filas_tabla)
 
     salida.parent.mkdir(parents=True, exist_ok=True)
-    doc.save(salida)
+    doc.save(str(salida))
     print(f'Manual generado: {salida}')
     return 0
 

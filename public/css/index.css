@@ -222,7 +222,7 @@ body {
   color: #6ee7b7;
 }
 
-/* SIDEBAR */
+/* Barra lateral */
 .sidebar {
   width: 250px;
   background-color: var(--bg-sidebar);
@@ -471,7 +471,7 @@ body {
   display: none;
 }
 
-/* MAIN CONTENT */
+/* Contenido principal */
 .main-content {
   margin-left: 250px;
   padding: 32px;
@@ -662,7 +662,7 @@ body {
 .badge-critica { background: #fee2e2; color: #dc2626; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
 .badge-advertencia { background: #fef3c7; color: #d97706; padding: 4px 8px; border-radius: 4px; font-size: 12px; }
 
-/* ESTILOS ESPECÍFICOS DEL DASHBOARD */
+/* ESTILOS ESPECÍFICOS DEL PANEL DE CONTROL */
 .breadcrumb {
   font-size: 11px;
   font-weight: 700;
@@ -804,7 +804,7 @@ body {
   background: #047857;
 }
 
-/* MODAL */
+/* VENTANA MODAL */
 .modal {
   display: none;
   position: fixed;
@@ -929,7 +929,7 @@ body {
 .icon-alta { background: #fff7ed; color: #ea580c; }
 .icon-media { background: #eff6ff; color: #2563eb; }
 
-/* Corrección de superposición del Login y Sidebar */
+/* Corrección de superposición del inicio de sesión y la barra lateral */
 #pantallaLogin {
   position: fixed !important;
   top: 0 !important;
@@ -949,7 +949,7 @@ body {
 .badge-alta { background: #fff7ed; color: #ea580c; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
 .badge-media { background: #eff6ff; color: #2563eb; padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
 
-/* Layout adaptable para navegación, cuadrículas y formularios */
+/* Distribución adaptable para navegación, cuadrículas y formularios */
 .mobile-topbar,
 .sidebar-close-button,
 .sidebar-overlay { display: none; }

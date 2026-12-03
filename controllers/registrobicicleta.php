@@ -2,7 +2,10 @@
 // controllers/registrobicicleta.php
 
 /**
- * Genera el siguiente código consecutivo de batería (Ej: BAT-005)
+ * Genera el siguiente código BAT a partir del número más alto registrado.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @return string Código consecutivo con un mínimo de tres dígitos.
  */
 function generarCodigoBateria($conexion) {
     $sql = "SELECT MAX(CAST(SUBSTRING(codigo_bateria, 5) AS UNSIGNED))
@@ -14,7 +17,10 @@ function generarCodigoBateria($conexion) {
 }
 
 /**
- * Obtiene los códigos de bicicleta asociados a baterías registradas.
+ * Obtiene códigos de bicicleta existentes para poblar el formulario de alta.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @return array Opciones normalizadas con identificador, código y modelo.
  */
 function obtenerBicicletasDisponibles($conexion) {
     $sql = "SELECT DISTINCT codigo_bicicleta
@@ -34,7 +40,10 @@ function obtenerBicicletasDisponibles($conexion) {
 }
 
 /**
- * Devuelve el inventario de baterías según el esquema E_Bike_Bateria.
+ * Devuelve un formato simplificado del inventario de baterías.
+ *
+ * @param PDO $conexion Conexión activa a la base de datos.
+ * @return array Filas del inventario con código, bicicleta, nivel, temperatura y estado.
  */
 function obtenerBaterias($conexion) {
     $sql = "SELECT
@@ -50,7 +59,12 @@ function obtenerBaterias($conexion) {
 }
 
 /**
- * Registra una batería usando las columnas de E_Bike_Bateria.baterias.
+ * Valida y registra una batería con SOC, estado inicial y fecha de instalación.
+ * El código QR y el SOH recibidos en el formulario no se guardan en esta función.
+ *
+ * @param PDO   $conexion Conexión activa a la base de datos.
+ * @param array $datos    Datos recibidos desde el formulario.
+ * @return array Resultado de la operación; incluye http_code si la entrada no es válida.
  */
 function registrarBateria($conexion, array $datos) {
     $codigoBateria = trim((string) ($datos['codigo_bateria'] ?? ''));

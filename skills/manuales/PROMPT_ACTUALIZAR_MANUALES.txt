@@ -9,7 +9,7 @@ Antes de redactar, revisa y extrae evidencia real de estas rutas y archivos:
 - `controllers/`: lógica de negocio y control de acceso por roles.
 - `public/`: interfaces web, scripts JavaScript locales, estilos y recursos.
 - `ems_base.sql`: esquema SQL principal.
-- `README.md` y estructura general del proyecto, incluida `documentacion/`.
+- `README.md` y estructura general del proyecto, incluida `docs/`.
 - `skills/manuales/SKILL.md`: procedimiento y requisitos de los entregables.
 
 ## ENTREGABLES A ACTUALIZAR

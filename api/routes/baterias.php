@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * Atiende consultas de batería del cliente y operaciones de inventario.
+ * Valida permisos y delega las altas al controlador correspondiente.
+ *
+ * @param string   $action               Acción solicitada por la API.
+ * @param string   $method               Método HTTP de la solicitud.
+ * @param callable $exigirAdministrador  Validador de acceso administrativo.
+ * @return void Termina la solicitud después de emitir una respuesta.
+ */
 function manejarRutasBaterias(string $action, string $method, callable $exigirAdministrador): void
 {
 if ($method === 'POST' && !in_array($action, ['guardar_bateria', 'registrar_energia', 'registrar_carga'], true)) {
@@ -84,7 +93,7 @@ if ($method === 'POST' && !in_array($action, ['guardar_bateria', 'registrar_ener
         exit;
     }
 
-    // Endpoint para el formulario modal de registro de baterías
+    // Ruta para el formulario de registro de baterías
     if ($action === 'datos_formulario_bateria') {
         $exigirAdministrador();
         $conexionBD = Conexion::conectar();

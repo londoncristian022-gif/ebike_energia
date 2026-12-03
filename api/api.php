@@ -1,5 +1,8 @@
 <?php
-// api/api.php
+/**
+ * Punto de entrada único de la API JSON: resuelve la acción y delega en su ruta.
+ * Las acciones administrativas comparten una validación de sesión y rol.
+ */
 
 header('Content-Type: application/json; charset=utf-8');
 
@@ -16,7 +19,9 @@ require_once __DIR__ . '/routes/energia.php';
 try {
     $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
     $cuerpoJson = json_decode(file_get_contents('php://input'), true);
+    // La acción puede llegar en la URL, en un formulario o dentro del cuerpo JSON.
     $action = $_GET['action'] ?? $_POST['action'] ?? (is_array($cuerpoJson) ? ($cuerpoJson['action'] ?? '') : '');
+    // Detiene la solicitud con 401 o 403 si no corresponde a un administrador autenticado.
     $exigirAdministrador = static function (): void {
         if (!isset($_SESSION['usuario_id'])) {
             http_response_code(401);

@@ -1,5 +1,14 @@
 <?php
 
+/**
+ * Atiende las altas y consultas de sesiones de carga, energía y alertas.
+ * Las operaciones de escritura validan los datos antes de persistirlos.
+ *
+ * @param string   $action               Acción solicitada por la API.
+ * @param string   $method               Método HTTP de la solicitud.
+ * @param callable $exigirAdministrador  Validador de acceso administrativo.
+ * @return void Termina la solicitud después de emitir una respuesta.
+ */
 function manejarRutasEnergia(string $action, string $method, callable $exigirAdministrador): void
 {
     if ($action === 'datos_formulario_carga') {
