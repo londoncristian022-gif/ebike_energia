@@ -31,7 +31,7 @@ async function loginAPI(email, password) {
 }
 
 /**
- * Obtiene el estado de la sesión y el rol guardado en PHP.
+ * Obtiene el estado de la sesión y el rol guardado.
  * @returns {Promise<object|null>} Estado y usuario autenticado; null si falla la consulta.
  */
 async function obtenerSesionActualAPI() {
